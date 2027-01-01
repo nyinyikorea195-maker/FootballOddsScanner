@@ -23,7 +23,9 @@ abstract class FootballDatabase : RoomDatabase() {
                     context.applicationContext,
                     FootballDatabase::class.java,
                     "football_odds_scanner.db"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = instance
                 instance
             }
