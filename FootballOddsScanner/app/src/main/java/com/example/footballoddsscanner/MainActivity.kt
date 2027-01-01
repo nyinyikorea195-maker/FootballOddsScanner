@@ -235,12 +235,13 @@ fun FootballOddsApp() {
             Spacer(modifier = Modifier.height(12.dp))
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items(filtered, key = { it.id }) { match ->
+                itemsIndexed(
+                    items = filtered, 
+                    key = {index,match -> "${match.id}_$index" }
+                      ) { _, match ->
                     MatchOddsCard(match)
                 }
             }
-        }
-    }
 
     if (showAddDialog) {
         AddMatchOddsDialog(
