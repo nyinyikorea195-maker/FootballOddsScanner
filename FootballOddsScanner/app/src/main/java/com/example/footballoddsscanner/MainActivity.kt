@@ -239,10 +239,7 @@ fun FootballOddsApp() {
                     items = filtered, 
                     key = {index,match -> "${match.id}_$index" }
                       ) { _, match ->
-                    MatchOddsCard(match)
-                }
-            }
-
+                    MatchOddsCard(match) }
     if (showAddDialog) {
         AddMatchOddsDialog(
             defaultRuleMode = activeRuleMode,
@@ -333,4 +330,6 @@ fun PillBadge(text: String, bgColor: Color, modifier: Modifier = Modifier) {
     ) {
         Text(text = text, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
     }
+}
+
 }
