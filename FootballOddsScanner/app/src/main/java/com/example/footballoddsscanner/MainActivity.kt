@@ -3,10 +3,8 @@ package com.example.footballoddsscanner
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -102,7 +100,7 @@ fun FootballOddsApp() {
                 betOver = false
             ),
             MatchOddsUiModel(
-            id = "sample-2",
+                id = "sample-2",
                 competition = Competition.EPL,
                 homeTeam = "Leeds",
                 awayTeam = "Everton",
@@ -189,7 +187,6 @@ fun FootballOddsApp() {
         ) {
             Text(
                 text = "FootballOddsScanner",
-                color = Color.White,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -215,7 +212,6 @@ fun FootballOddsApp() {
                     fontSize = 12.sp
                 )
             }
-
             Spacer(modifier = Modifier.height(10.dp))
             Row(
                 modifier = Modifier
@@ -236,21 +232,26 @@ fun FootballOddsApp() {
 
             LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 itemsIndexed(
-                    items = filtered, 
-                    key = {index,match -> "${match.id}_$index" }
-                      ) { _, match ->
-                    MatchOddsCard(match) }
-    if (showAddDialog) {
-        AddMatchOddsDialog(
-            defaultRuleMode = activeRuleMode,
-            onDismiss = { showAddDialog = false },
-            onSave = { newMatch ->
-                scope.launch {
-                    repository.saveMatch(newMatch)
-                    showAddDialog = false
+                    items = filtered,
+                    key = { index, match -> "${match.id}_$index" }
+                ) { _, match ->
+                    MatchOddsCard(match)
                 }
             }
-        )
+        }
+
+        if (showAddDialog) {
+            AddMatchOddsDialog(
+                defaultRuleMode = activeRuleMode,
+                onDismiss = { showAddDialog = false },
+                onSave = { match ->
+                    scope.launch {
+                        repository.saveMatch(match)
+                        showAddDialog = false
+                    }
+                }
+            )
+        }
     }
 }
 
@@ -281,55 +282,23 @@ fun MatchOddsCard(match: MatchOddsUiModel) {
                 Text(match.competition.label, color = Color(0xFF38BDF8), fontSize = 12.sp)
                 Text(match.statusText, color = Color(0xFF94A3B8), fontSize = 12.sp)
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(match.homeTeam, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                val score = if (match.homeGoals != null && match.awayGoals != null) {
-                    "${match.homeGoals} - ${match.awayGoals}"
-                } else {
-                    "VS"
-                }
-                Text(score, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(match.awayTeam, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                PillBadge(
-                    text = "Body ${OddsCalculator.formatBody(match.bodyHandicap, match.bodyJuice)}: ${settlement.bodyResultText}",
-                    bgColor = bodyColor,
-                    modifier = Modifier.weight(1f)
-                )
-                PillBadge(
-                    text = "O/U ${match.ouLine}: ${settlement.ouResultText}",
-                    bgColor = ouColor,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "${match.homeTeam} vs ${match.awayTeam}",
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Body: ${settlement.bodyPercent}%",
+                color = bodyColor,
+                fontSize = 13.sp
+            )
+            Text(
+                text = "O/U: ${settlement.ouPercent}%",
+                color = ouColor,
+                fontSize = 13.sp
+            )
         }
     }
-}
-
-@Composable
-fun PillBadge(text: String, bgColor: Color, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .background(bgColor.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = text, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-    }
-}
-
 }
