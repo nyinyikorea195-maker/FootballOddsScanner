@@ -1,28 +1,3 @@
-Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Competition.entries.forEach { comp ->
-                FilterChip(
-                    selected = selectedComp == comp,
-                    onClick = { selectedComp = comp },
-                    label = { Text(comp.label) }
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(filtered, key = { it.id }) { match ->
-                MatchOddsCard(match)
-            }
-        }
-    }
-}
-
 @Composable
 fun MatchOddsCard(match: MatchOddsUiModel) {
     val settlement = OddsCalculator.evaluate(match)
